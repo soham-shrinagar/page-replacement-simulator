@@ -26,6 +26,12 @@ test("Optimal evicts a page that is never requested again", () => {
   assert.equal(result.faultCount, 3);
 });
 
+test("FIFO reproduces Belady's anomaly on the classic reference string", () => {
+  const pages = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5];
+  assert.equal(simulateFIFO(pages, 3).faultCount, 9);
+  assert.equal(simulateFIFO(pages, 4).faultCount, 10);
+});
+
 test("page zero is a valid page value", () => {
   const result = simulateFIFO([0, 1, 0], 1);
   assert.deepEqual(result.history.map((step) => step.result), ["fault", "fault", "fault"]);
