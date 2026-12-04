@@ -74,6 +74,7 @@ function renderTabs() {
       activeAlgorithm = button.dataset.algorithm;
       renderTabs();
       document.querySelector(`#tab-${activeAlgorithm}`)?.focus();
+      renderTimeline(getActiveResult());
       renderPlayback();
     });
   });

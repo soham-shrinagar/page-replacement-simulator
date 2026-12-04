@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7f6" />
-    <meta name="description" content="A simple visual simulator for FIFO, LRU, and Optimal page replacement." />
+    <meta name="description" content="A simple visual simulator for FIFO, LRU, Optimal, Second-Chance, and MRU page replacement." />
     <title>Page Replacement Simulator</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -17,7 +17,7 @@
     <main id="top" class="shell">
       <section class="intro">
         <h1>See how page replacement works</h1>
-        <p>Enter page requests, choose memory size, and compare three ways of managing full memory.</p>
+        <p>Enter page requests, choose memory size, and compare five ways of managing full memory.</p>
       </section>
 
       <div class="workspace">
@@ -45,6 +45,8 @@
               <label class="algorithm-option"><input type="checkbox" name="algorithm" value="FIFO" checked /><span><strong>FIFO</strong><small>Oldest page leaves</small></span></label>
               <label class="algorithm-option"><input type="checkbox" name="algorithm" value="LRU" checked /><span><strong>LRU</strong><small>Least recently used leaves</small></span></label>
               <label class="algorithm-option"><input type="checkbox" name="algorithm" value="Optimal" checked /><span><strong>Optimal</strong><small>Farthest future use leaves</small></span></label>
+              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="Second-Chance" checked /><span><strong>Second-Chance</strong><small>Give recently used pages another chance</small></span></label>
+              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="MRU" checked /><span><strong>MRU</strong><small>Most recently used page leaves</small></span></label>
             </fieldset>
             <p id="algorithm-error" class="error-message" role="alert"></p>
 
@@ -91,13 +93,15 @@
       </div>
 
       <details class="guide">
-        <summary>What do FIFO, LRU, and Optimal mean?</summary>
+        <summary>What do the algorithms mean?</summary>
         <div class="guide-content">
           <p><strong>Page fault:</strong> the requested page is not in memory, so it needs to be loaded. If all frames are full, one page must leave.</p>
           <ul>
             <li><strong>FIFO</strong> removes the page that has been in memory the longest.</li>
             <li><strong>LRU</strong> removes the page that has not been used for the longest time.</li>
             <li><strong>Optimal</strong> removes the page whose next use is farthest away. It can see the future, so it is a comparison benchmark.</li>
+            <li><strong>Second-Chance (Clock)</strong> follows FIFO order, but skips a page once if it was used recently.</li>
+            <li><strong>MRU</strong> removes the page that was used most recently. It is a useful contrast with LRU.</li>
           </ul>
         </div>
       </details>

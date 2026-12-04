@@ -76,8 +76,8 @@ tbody td { width: 18%; font-variant-numeric: tabular-nums; }
 .comparison-insight { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .comparison-insight strong { color: var(--green); }
 .step-counter { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.algorithm-tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-.algorithm-tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 5px; background: white; color: #405149; font-size: 12px; }
+.algorithm-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.algorithm-tab { padding: 7px 12px; border: 1px solid var(--line); border-radius: 5px; background: white; color: #405149; font-size: 12px; white-space: nowrap; }
 .algorithm-tab[aria-selected="true"] { border-color: var(--green); background: var(--green-pale); color: #195a47; font-weight: 700; }
 .timeline-header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 11px; }
 .timeline { display: flex; gap: 5px; overflow-x: auto; padding: 2px 2px 8px; }
@@ -130,7 +130,7 @@ footer { padding: 20px 0 26px; color: var(--muted); font-size: 11px; }
   th, td { padding: 9px 6px; font-size: 12px; }
   .algorithm-option span { flex-wrap: wrap; gap: 2px 7px; }
   .algorithm-tabs { gap: 4px; }
-  .algorithm-tab { flex: 1; padding-right: 5px; padding-left: 5px; }
+  .algorithm-tab { flex: 1 1 auto; padding-right: 5px; padding-left: 5px; }
   .frame-slot { grid-template-columns: 58px 1fr 66px; }
   .frame-id, .frame-mark { font-size: 10px; }
 }

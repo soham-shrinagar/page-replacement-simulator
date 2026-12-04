@@ -1,6 +1,6 @@
 # Pagewise
 
-Pagewise is a browser based operating systems lab for exploring FIFO, LRU, and Optimal page replacement. Enter a page reference string and a frame count, compare page faults and hits, then walk through each request in memory.
+Pagewise is a browser based operating systems lab for exploring FIFO, LRU, Optimal, Second-Chance (Clock), and MRU page replacement. Enter a page reference string and a frame count, compare page faults and hits, then walk through each request in memory.
 
 ## Run locally
 
@@ -25,6 +25,8 @@ The input accepts up to 100 page requests. A hit means the page is resident in a
 - **FIFO** evicts the resident page loaded earliest.
 - **LRU** evicts the resident page used least recently.
 - **Optimal** evicts the page whose next use is farthest away. It can look into the reference string's future, so it is a theoretical benchmark rather than a practical operating system policy.
+- **Second-Chance (Clock)** follows FIFO order but skips pages whose recent-use bit is set once before evicting one.
+- **MRU** evicts the resident page used most recently. It is a simple contrast with LRU.
 
 ## Project structure
 

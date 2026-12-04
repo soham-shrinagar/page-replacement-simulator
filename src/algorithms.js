@@ -118,8 +118,58 @@ export function simulateOptimal(referenceString, frameCount) {
   });
 }
 
+export function simulateSecondChance(referenceString, frameCount) {
+  const recentlyUsed = new Map();
+  let hand = 0;
+
+  return simulate(referenceString, frameCount, {
+    name: "Second-Chance",
+    onHit(page) {
+      recentlyUsed.set(page, true);
+    },
+    onLoad(page) {
+      recentlyUsed.set(page, true);
+    },
+    chooseVictim(frames) {
+      while (recentlyUsed.get(frames[hand]) === true) {
+        recentlyUsed.set(frames[hand], false);
+        hand = (hand + 1) % frames.length;
+      }
+      const victimIndex = hand;
+      hand = (hand + 1) % frames.length;
+      return victimIndex;
+    },
+    reason: (page) => `${page}'s recent-use bit was clear when the clock hand reached it.`,
+  });
+}
+
+export function simulateMRU(referenceString, frameCount) {
+  const lastUsed = new Map();
+  return simulate(referenceString, frameCount, {
+    name: "MRU",
+    onHit(page, index) {
+      lastUsed.set(page, index);
+    },
+    onLoad(page, index) {
+      lastUsed.set(page, index);
+    },
+    chooseVictim(frames) {
+      let victimIndex = 0;
+      for (let frameIndex = 1; frameIndex < frames.length; frameIndex += 1) {
+        if ((lastUsed.get(frames[frameIndex]) ?? -1) > (lastUsed.get(frames[victimIndex]) ?? -1)) {
+          victimIndex = frameIndex;
+        }
+      }
+      return victimIndex;
+    },
+    reason: (page) => `${page} was the most recently used page in memory.`,
+  });
+}
+
 export const algorithms = [
   { id: "FIFO", label: "First in, first out", run: simulateFIFO },
   { id: "LRU", label: "Least recently used", run: simulateLRU },
   { id: "Optimal", label: "Optimal (future-aware)", run: simulateOptimal },
+  { id: "Second-Chance", label: "Second-Chance (Clock)", run: simulateSecondChance },
+  { id: "MRU", label: "Most recently used", run: simulateMRU },
 ];
