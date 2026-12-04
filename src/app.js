@@ -8,7 +8,6 @@ const elements = {
   frameCount: document.querySelector("#frame-count"),
   frameLabel: document.querySelector("#frame-label"),
   summary: document.querySelector("#summary-cards"),
-  chart: document.querySelector("#comparison-chart"),
   insight: document.querySelector("#comparison-insight"),
   caption: document.querySelector("#run-caption"),
   tabs: document.querySelector("#algorithm-tabs"),
@@ -23,7 +22,6 @@ const elements = {
   play: document.querySelector("#play-pause"),
   playIcon: document.querySelector("#play-icon"),
   playLabel: document.querySelector("#play-label"),
-  selectionCount: document.querySelector("#selection-count"),
 };
 
 let reference = example;
@@ -40,7 +38,7 @@ function stopPlayback() {
   if (playTimer !== null) window.clearInterval(playTimer);
   playTimer = null;
   elements.playIcon.textContent = "▶";
-  elements.playLabel.textContent = "Play through";
+  elements.playLabel.textContent = "Play";
   elements.play.setAttribute("aria-label", "Play simulation");
 }
 
@@ -53,11 +51,10 @@ function renderSummary() {
   elements.summary.innerHTML = results.map((result) => {
     const ratio = result.hitCount / reference.length;
     const best = result.faultCount === bestFaultCount;
-    return `<article class="summary-card ${best ? "best" : ""}">
-      <div class="summary-card-top"><span>${result.algorithm}</span>${best ? '<span class="best-tag">FEWEST FAULTS</span>' : `<span>${algorithmInfo.get(result.algorithm).label}</span>`}</div>
-      <div class="summary-value">${result.faultCount}<small>faults</small></div>
-      <div class="summary-card-meta"><span><strong>${result.hitCount}</strong> hits</span><span>${formatRatio(ratio)} hit rate</span></div>
-    </article>`;
+    return `<tr class="${best ? "best-result" : ""}">
+      <th scope="row">${result.algorithm}${best ? '<span class="best-tag">Best</span>' : ""}<small>${algorithmInfo.get(result.algorithm).label}</small></th>
+      <td>${result.faultCount}</td><td>${result.hitCount}</td><td>${formatRatio(ratio)}</td>
+    </tr>`;
   }).join("");
 
   const winners = results.filter((result) => result.faultCount === bestFaultCount).map((result) => result.algorithm);
@@ -65,22 +62,7 @@ function renderSummary() {
     ? winners.join(" and ")
     : `${winners.slice(0, -1).join(", ")}, and ${winners.at(-1)}`;
   const bestRate = formatRatio((reference.length - bestFaultCount) / reference.length);
-  const optimalNote = results.some((result) => result.algorithm === "Optimal")
-    ? " Optimal is a benchmark because it can see future requests."
-    : "";
-  elements.insight.innerHTML = `<strong>${winnerText}</strong> ${winners.length === 1 ? "needed" : "each needed"} the fewest page faults (${bestFaultCount}) and reached a ${bestRate} hit rate for this workload.${optimalNote}`;
-}
-
-function renderChart() {
-  elements.chart.innerHTML = results.map((result) => {
-    const faults = (result.faultCount / reference.length) * 100;
-    const hits = (result.hitCount / reference.length) * 100;
-    return `<div class="chart-row" aria-label="${result.algorithm}: ${result.faultCount} page faults and ${result.hitCount} hits">
-      <span class="chart-label">${result.algorithm}</span>
-      <div class="bar-track" aria-hidden="true"><span class="bar-faults" style="width:${faults}%"></span><span class="bar-hits" style="width:${hits}%"></span></div>
-      <span class="chart-total"><strong>${result.faultCount}</strong> / ${reference.length}</span>
-    </div>`;
-  }).join("");
+  elements.insight.innerHTML = `<strong>${winnerText}</strong> ${winners.length === 1 ? "had" : "each had"} the fewest faults (${bestFaultCount}) and a ${bestRate} hit rate.`;
 }
 
 function renderTabs() {
@@ -136,9 +118,9 @@ function renderFrames(step) {
   elements.frames.innerHTML = framePages.map((page, index) => {
     const isEmpty = page === null;
     const isCurrent = index === activeFrame;
-    const marker = isEmpty ? "EMPTY" : isCurrent ? (step.result === "fault" ? "LOADED" : "REQUEST") : "RESIDENT";
+    const marker = isEmpty ? "Empty" : isCurrent ? (step.result === "fault" ? "Loaded" : "Requested") : "In memory";
     return `<div class="frame-slot ${isEmpty ? "frame-empty" : ""} ${isCurrent && step.result === "fault" ? "frame-current" : ""} ${isCurrent && step.result === "hit" ? "frame-hit" : ""} ${isCurrent && step.replaced !== null ? "frame-replaced" : ""}">
-      <span class="frame-id">FRAME ${String(index + 1).padStart(2, "0")}</span><span class="frame-page">${isEmpty ? "—" : page}</span><span class="frame-mark">${marker}</span>
+      <span class="frame-id">Frame ${index + 1}</span><span class="frame-page">${isEmpty ? "—" : page}</span><span class="frame-mark">${marker}</span>
     </div>`;
   }).join("");
 }
@@ -148,10 +130,10 @@ function renderPlayback() {
   if (!result) return;
   stepIndex = Math.min(stepIndex, result.history.length - 1);
   const step = result.history[stepIndex];
-  const requestNumber = String(stepIndex + 1).padStart(2, "0");
-  elements.counter.innerHTML = `STEP <strong>${requestNumber}</strong> <span>/ ${String(reference.length).padStart(2, "0")}</span>`;
-  elements.timelinePosition.textContent = `REQUEST ${requestNumber} OF ${String(reference.length).padStart(2, "0")}`;
-  elements.frameLabel.textContent = `${frameCount} FRAME${frameCount === 1 ? "" : "S"}`;
+  const requestNumber = stepIndex + 1;
+  elements.counter.textContent = `Step ${requestNumber} of ${reference.length}`;
+  elements.timelinePosition.textContent = `Request ${requestNumber} of ${reference.length}`;
+  elements.frameLabel.textContent = `${frameCount} ${frameCount === 1 ? "frame" : "frames"}`;
   elements.previous.disabled = stepIndex === 0;
   elements.next.disabled = stepIndex === reference.length - 1;
   elements.timeline.querySelectorAll(".timeline-step").forEach((button, index) => {
@@ -171,9 +153,8 @@ function runSimulation(nextReference, nextFrameCount, selected) {
   results = algorithms.filter((item) => selected.includes(item.id)).map((item) => item.run(reference, frameCount));
   if (!selected.includes(activeAlgorithm)) activeAlgorithm = selected[0];
   stepIndex = 0;
-  elements.caption.innerHTML = `${reference.length} requests <span>·</span> ${frameCount} frame${frameCount === 1 ? "" : "s"}`;
+  elements.caption.textContent = `${reference.length} requests · ${frameCount} ${frameCount === 1 ? "frame" : "frames"}`;
   renderSummary();
-  renderChart();
   renderTabs();
   renderTimeline(getActiveResult());
   renderPlayback();
@@ -238,13 +219,6 @@ elements.play.addEventListener("click", () => {
     renderPlayback();
     if (stepIndex >= reference.length - 1) stopPlayback();
   }, 850);
-});
-
-document.querySelectorAll('input[name="algorithm"]').forEach((input) => {
-  input.addEventListener("change", () => {
-    const count = document.querySelectorAll('input[name="algorithm"]:checked').length;
-    elements.selectionCount.textContent = `${count} selected`;
-  });
 });
 
 runSimulation(example, frameCount, algorithms.map((item) => item.id));

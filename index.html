@@ -3,47 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f8fa" />
-    <meta name="description" content="An interactive visual lab for exploring FIFO, LRU, and Optimal page replacement." />
-    <title>Pagewise — Page Replacement Lab</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#f5f7f6" />
+    <meta name="description" content="A simple visual simulator for FIFO, LRU, and Optimal page replacement." />
+    <title>Page Replacement Simulator</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#top" aria-label="Pagewise home">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>pagewise<span class="brand-dot">.</span></span>
-      </a>
-      <div class="topbar-note"><span class="live-dot"></span> INTERACTIVE OS LAB</div>
-      <a class="top-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+      <a class="brand" href="#top">Page replacement simulator</a>
+      <span>Operating systems project</span>
     </header>
 
     <main id="top" class="shell">
       <section class="intro">
-        <div class="eyebrow"><span class="eyebrow-line"></span> OPERATING SYSTEMS · MEMORY MANAGEMENT</div>
-        <h1>Make every page<br /><span>count.</span></h1>
-        <p>See how page replacement algorithms make room in memory, one request at a time.</p>
+        <h1>See how page replacement works</h1>
+        <p>Enter page requests, choose memory size, and compare three ways of managing full memory.</p>
       </section>
 
       <div class="workspace">
         <aside class="panel config-panel" aria-labelledby="setup-title">
-          <div class="panel-heading">
-            <div class="section-index">01</div>
-            <div><h2 id="setup-title">Set up a run</h2><p>Choose your workload and memory size.</p></div>
-          </div>
-
+          <h2 id="setup-title">1. Choose your inputs</h2>
           <form id="simulator-form" novalidate>
-            <label class="field-label" for="reference-input">Page reference string <span class="field-hint">comma or space separated</span></label>
-            <textarea id="reference-input" rows="3" spellcheck="false" aria-describedby="reference-help reference-error">7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2</textarea>
-            <div id="reference-help" class="input-meta"><span>Try 0 as a page value</span><button type="button" id="example-button" class="text-button">Load example <span aria-hidden="true">↗</span></button></div>
+            <label class="field-label" for="reference-input">Page requests</label>
+            <p class="hint">Separate page numbers with commas or spaces.</p>
+            <textarea id="reference-input" rows="3" spellcheck="false" aria-describedby="reference-error">7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2</textarea>
+            <button type="button" id="example-button" class="link-button">Load example</button>
             <p id="reference-error" class="error-message" role="alert"></p>
 
             <div class="field-row">
-              <div><label class="field-label" for="frame-count">Memory frames</label><p class="field-description">Available page slots</p></div>
-              <div class="stepper" aria-label="Number of memory frames">
+              <div><label class="field-label" for="frame-count">Memory frames</label><p class="hint">Choose 1 to 12 slots.</p></div>
+              <div class="stepper">
                 <button type="button" id="decrease-frames" aria-label="Decrease frame count">−</button>
                 <input id="frame-count" type="number" min="1" max="12" value="3" inputmode="numeric" />
                 <button type="button" id="increase-frames" aria-label="Increase frame count">+</button>
@@ -51,63 +40,69 @@
             </div>
             <p id="frame-error" class="error-message" role="alert"></p>
 
-            <div class="algorithm-heading"><span class="field-label">Compare algorithms</span><span class="selection-count" id="selection-count">3 selected</span></div>
-            <div class="algorithm-options">
-              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="FIFO" checked /><span class="algorithm-radio"></span><span class="algorithm-code">FIFO</span><span class="algorithm-name">First in, first out</span></label>
-              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="LRU" checked /><span class="algorithm-radio"></span><span class="algorithm-code">LRU</span><span class="algorithm-name">Least recently used</span></label>
-              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="Optimal" checked /><span class="algorithm-radio"></span><span class="algorithm-code">OPT</span><span class="algorithm-name">Optimal · future-aware</span></label>
-            </div>
+            <fieldset class="algorithm-fieldset">
+              <legend>Algorithms to compare</legend>
+              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="FIFO" checked /><span><strong>FIFO</strong><small>Oldest page leaves</small></span></label>
+              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="LRU" checked /><span><strong>LRU</strong><small>Least recently used leaves</small></span></label>
+              <label class="algorithm-option"><input type="checkbox" name="algorithm" value="Optimal" checked /><span><strong>Optimal</strong><small>Farthest future use leaves</small></span></label>
+            </fieldset>
             <p id="algorithm-error" class="error-message" role="alert"></p>
 
-            <button class="primary-button" type="submit"><span>Run simulation</span><span class="button-arrow" aria-hidden="true">→</span></button>
-            <p class="privacy-note"><span aria-hidden="true">◈</span> Runs locally in your browser</p>
+            <button class="primary-button" type="submit">Run simulation</button>
           </form>
         </aside>
 
         <section class="results-column" aria-label="Simulation results">
-          <div class="results-topline"><div><div class="section-kicker">YOUR RESULTS</div><div class="run-caption" id="run-caption">13 requests <span>·</span> 3 frames</div></div><div class="status-chip"><span></span> READY</div></div>
-
-          <div id="summary-cards" class="summary-cards" aria-live="polite"></div>
-
-          <section class="panel comparison-panel" aria-labelledby="comparison-title">
-            <div class="panel-title-row"><div><div class="section-kicker">AT A GLANCE</div><h2 id="comparison-title">Fault comparison</h2></div><div class="chart-legend"><span class="legend-dot fault-dot"></span> Page faults <span class="legend-dot hit-dot"></span> Hits</div></div>
-            <div id="comparison-chart" class="comparison-chart" aria-live="polite"></div>
-            <p id="comparison-insight" class="comparison-insight"></p>
+          <section class="panel results-panel" aria-labelledby="results-title">
+            <div class="panel-heading"><div><h2 id="results-title">2. Compare results</h2><p id="run-caption">13 requests · 3 frames</p></div></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Algorithm</th><th scope="col">Faults</th><th scope="col">Hits</th><th scope="col">Hit rate</th></tr></thead>
+                <tbody id="summary-cards" aria-live="polite"></tbody>
+              </table>
+            </div>
+            <p id="comparison-insight" class="comparison-insight" aria-live="polite"></p>
           </section>
 
           <section class="panel playback-panel" aria-labelledby="playback-title">
-            <div class="panel-title-row playback-title-row"><div><div class="section-kicker">STEP BY STEP</div><h2 id="playback-title">Inside memory</h2></div><div class="step-counter" id="step-counter">STEP <strong>01</strong> <span>/ 13</span></div></div>
+            <div class="panel-heading">
+              <div><h2 id="playback-title">3. Inspect each request</h2><p>Choose an algorithm, then move through the requests.</p></div>
+              <div class="step-counter" id="step-counter">Step 1 of 13</div>
+            </div>
             <div id="algorithm-tabs" class="algorithm-tabs" role="tablist" aria-label="Choose an algorithm to inspect"></div>
             <div id="playback-content" role="tabpanel" tabindex="0">
-            <div class="timeline-header"><span>REFERENCE STRING</span><span id="timeline-position">REQUEST 01 OF 13</span></div>
-            <div id="timeline" class="timeline" aria-label="Page request timeline"></div>
+              <div class="timeline-header"><span>Page requests</span><span id="timeline-position">Request 1 of 13</span></div>
+              <div id="timeline" class="timeline" aria-label="Page request timeline"></div>
 
-            <div class="memory-stage">
-              <div class="memory-heading"><div><span class="memory-icon" aria-hidden="true">▤</span><span>PHYSICAL MEMORY</span></div><span id="frame-label">3 FRAMES</span></div>
-              <div id="frame-stack" class="frame-stack" aria-live="polite"></div>
-              <div id="step-explanation" class="step-explanation" aria-live="polite"></div>
-            </div>
+              <div class="memory-stage">
+                <div class="memory-heading"><strong>Memory frames</strong><span id="frame-label">3 frames</span></div>
+                <div id="frame-stack" class="frame-stack" aria-live="polite"></div>
+                <div id="step-explanation" class="step-explanation" aria-live="polite"></div>
+              </div>
 
-            <div class="playback-controls">
-              <button id="previous-step" class="control-button" type="button" aria-label="Previous request">← <span>Previous</span></button>
-              <button id="play-pause" class="play-button" type="button" aria-label="Play simulation"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Play through</span></button>
-              <button id="next-step" class="control-button" type="button" aria-label="Next request"><span>Next</span> →</button>
-            </div>
+              <div class="playback-controls">
+                <button id="previous-step" class="control-button" type="button" aria-label="Previous request">← Previous</button>
+                <button id="play-pause" class="play-button" type="button" aria-label="Play simulation"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Play</span></button>
+                <button id="next-step" class="control-button" type="button" aria-label="Next request">Next →</button>
+              </div>
             </div>
           </section>
         </section>
       </div>
 
-      <section id="how-it-works" class="learning-section">
-        <div class="learning-heading"><div class="section-index">02</div><div><div class="section-kicker">THE IDEA</div><h2>What happens when memory fills up?</h2><p>A page fault means the requested page isn’t in a frame. The operating system must bring it in, and when all frames are occupied, choose a page to evict.</p></div></div>
-        <div class="learning-cards">
-          <article><span class="learning-number">01 / FIFO</span><h3>Oldest page leaves</h3><p>Evicts the page that has been in memory the longest, regardless of how often it was used.</p></article>
-          <article><span class="learning-number">02 / LRU</span><h3>Least recent leaves</h3><p>Evicts the page that has gone the longest without being requested.</p></article>
-          <article><span class="learning-number">03 / OPTIMAL</span><h3>Farthest future use</h3><p>Evicts the page needed farthest in the future. A theoretical best-case benchmark.</p></article>
+      <details class="guide">
+        <summary>What do FIFO, LRU, and Optimal mean?</summary>
+        <div class="guide-content">
+          <p><strong>Page fault:</strong> the requested page is not in memory, so it needs to be loaded. If all frames are full, one page must leave.</p>
+          <ul>
+            <li><strong>FIFO</strong> removes the page that has been in memory the longest.</li>
+            <li><strong>LRU</strong> removes the page that has not been used for the longest time.</li>
+            <li><strong>Optimal</strong> removes the page whose next use is farthest away. It can see the future, so it is a comparison benchmark.</li>
+          </ul>
         </div>
-        <div class="learning-footnote"><span aria-hidden="true">✳</span> A hit means the page is already in memory. A fault means it must be loaded.</div>
-      </section>
-      <footer><span class="brand small-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>pagewise<span class="brand-dot">.</span></span></span><span>Built to make operating systems click.</span><span>PAGE REPLACEMENT LAB · V1.0</span></footer>
+      </details>
+
+      <footer>Page replacement simulator · Runs in your browser</footer>
     </main>
     <script type="module" src="src/app.js"></script>
   </body>

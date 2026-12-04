@@ -34,6 +34,16 @@ The input accepts up to 100 page requests. A hit means the page is resident in a
 - `styles.css` contains the responsive layout and visual states.
 - `src/algorithms.test.js` checks known algorithm outcomes and input edge cases.
 
+## How one run works
+
+1. The browser reads the page list, frame count, and checked algorithms from the form.
+2. `src/validation.js` checks the values and turns the page list into numbers.
+3. `src/app.js` calls each selected algorithm in `src/algorithms.js`.
+4. Each algorithm processes the page requests in order and records what happened after every request.
+5. `src/app.js` shows the totals, the current pages in memory, and the explanation for the selected step.
+
+The page list is the order in which a program asks for pages. A frame is one place in memory that can hold one page. The simulator does not change your computer's memory; it models these choices in the browser.
+
 ## Verify the simulation
 
 Run the built-in Node.js checks:
