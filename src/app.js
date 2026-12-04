@@ -12,6 +12,7 @@ const elements = {
   insight: document.querySelector("#comparison-insight"),
   caption: document.querySelector("#run-caption"),
   tabs: document.querySelector("#algorithm-tabs"),
+  playback: document.querySelector("#playback-content"),
   timeline: document.querySelector("#timeline"),
   timelinePosition: document.querySelector("#timeline-position"),
   counter: document.querySelector("#step-counter"),
@@ -64,7 +65,10 @@ function renderSummary() {
     ? winners.join(" and ")
     : `${winners.slice(0, -1).join(", ")}, and ${winners.at(-1)}`;
   const bestRate = formatRatio((reference.length - bestFaultCount) / reference.length);
-  elements.insight.innerHTML = `<strong>${winnerText}</strong> ${winners.length === 1 ? "needed" : "each needed"} the fewest page faults (${bestFaultCount}) and reached a ${bestRate} hit rate for this workload. Optimal is a benchmark because it can see future requests.`;
+  const optimalNote = results.some((result) => result.algorithm === "Optimal")
+    ? " Optimal is a benchmark because it can see future requests."
+    : "";
+  elements.insight.innerHTML = `<strong>${winnerText}</strong> ${winners.length === 1 ? "needed" : "each needed"} the fewest page faults (${bestFaultCount}) and reached a ${bestRate} hit rate for this workload.${optimalNote}`;
 }
 
 function renderChart() {
@@ -80,15 +84,27 @@ function renderChart() {
 }
 
 function renderTabs() {
-  elements.tabs.innerHTML = results.map((result) => `<button class="algorithm-tab" type="button" role="tab" id="tab-${result.algorithm}" aria-controls="playback-title" aria-selected="${result.algorithm === activeAlgorithm}" data-algorithm="${result.algorithm}">${result.algorithm}</button>`).join("");
+  elements.tabs.innerHTML = results.map((result) => `<button class="algorithm-tab" type="button" role="tab" id="tab-${result.algorithm}" aria-controls="playback-content" aria-selected="${result.algorithm === activeAlgorithm}" tabindex="${result.algorithm === activeAlgorithm ? "0" : "-1"}" data-algorithm="${result.algorithm}">${result.algorithm}</button>`).join("");
+  elements.playback.setAttribute("aria-labelledby", `tab-${activeAlgorithm}`);
   elements.tabs.querySelectorAll("[data-algorithm]").forEach((button) => {
     button.addEventListener("click", () => {
       stopPlayback();
       activeAlgorithm = button.dataset.algorithm;
       renderTabs();
+      document.querySelector(`#tab-${activeAlgorithm}`)?.focus();
       renderPlayback();
     });
   });
+  elements.tabs.onkeydown = (event) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const tabs = [...elements.tabs.querySelectorAll("[data-algorithm]")];
+    const selectedIndex = tabs.findIndex((button) => button.dataset.algorithm === activeAlgorithm);
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const nextTab = tabs[(selectedIndex + direction + tabs.length) % tabs.length];
+    event.preventDefault();
+    nextTab.focus();
+    nextTab.click();
+  };
 }
 
 function keepTimelineStepVisible() {

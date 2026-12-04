@@ -80,7 +80,7 @@ textarea:focus, .stepper input:focus { border-color: #74aa9a; box-shadow: 0 0 0 
 .results-topline { display: flex; justify-content: space-between; align-items: center; min-height: 43px; margin-bottom: 10px; }
 .run-caption { margin-top: 4px; color: #566267; font: 11px "DM Mono", monospace; }.run-caption span { margin: 0 4px; color: #bcc4c6; }
 .status-chip { display: flex; gap: 8px; align-items: center; padding: 7px 9px; border: 1px solid #e6eeeb; border-radius: 20px; color: #678b7e; background: #f5f9f7; font: 700 9px "DM Mono", monospace; letter-spacing: .8px; }.status-chip span { width: 6px; height: 6px; box-shadow: none; }
-.summary-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 10px; margin-bottom: 12px; }
 .summary-card { min-width: 0; padding: 14px 14px 12px; background: white; border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow); }
 .summary-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; color: #687479; font: 500 10px "DM Mono", monospace; }
 .summary-card-top span:last-child { color: #a3adaf; font: 9px "DM Sans", sans-serif; white-space: nowrap; }
