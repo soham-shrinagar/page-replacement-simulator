@@ -4,13 +4,13 @@ Pagewise is a browser based operating systems lab for exploring FIFO, LRU, Optim
 
 ## Run locally
 
-The app uses plain HTML, CSS, and JavaScript modules. It has no build step or third party runtime dependencies. Serve the project folder with Python 3:
+The app uses plain HTML, CSS, and JavaScript modules. It has no build step or third party runtime dependencies. Node.js is used only to serve the files locally so the browser can load JavaScript modules over HTTP. Start the server with:
 
 ```bash
-python -m http.server 8000
+npm start
 ```
 
-Then open <http://localhost:8000> in a browser.
+Then open <http://127.0.0.1:8000> in a browser. Press `Ctrl+C` in the terminal to stop the server. To choose a different port, set the `PORT` environment variable before starting it.
 
 ## Use the simulator
 
@@ -35,6 +35,7 @@ The input accepts up to 100 page requests. A hit means the page is resident in a
 - `src/app.js` renders the UI, comparison, and playback controls.
 - `styles.css` contains the responsive layout and visual states.
 - `src/algorithms.test.js` checks known algorithm outcomes and input edge cases.
+- `scripts/server.js` serves only the app's HTML, CSS, and JavaScript files on your local computer.
 
 ## How one run works
 
